@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Bonito</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root { --pixel-font: 'VT323', monospace; }
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: var(--pixel-font); color: white; }
+        
+        #game-container {
+            background: url('fondo.gif') no-repeat center center fixed;
+            background-size: cover; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            text-align: center; position: relative;
+        }
+        
+        .screen { display: none; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; position: relative; }
+        .active { display: flex; }
+        
+        /* Botón de inicio y otros con estilo pixel */
+        button#start-btn {
+            background: #ff4b6b; border: 4px solid #fff; padding: 15px 30px;
+            color: white; font-size: 2.2rem; font-family: var(--pixel-font);
+            cursor: pointer; box-shadow: 6px 6px 0px #000;
+        }
+
+        .back-arrow {
+            position: absolute; top: 20px; left: 20px; font-size: 2.5rem;
+            cursor: pointer; color: white; background: rgba(0,0,0,0.6);
+            padding: 5px 15px; border-radius: 8px; z-index: 100;
+        }
+
+        /* BOTONES DEL MENÚ LIMPIOS (SIN LÍNEAS NI FONDOS) */
+        .menu-buttons { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
+        .icon-btn { 
+            background: none; 
+            border: none; 
+            padding: 0;
+            cursor: pointer; 
+            transition: transform 0.2s; 
+            outline: none;
+        }
+        .icon-btn:active { transform: scale(0.9); }
+        .icon-btn img { width: 150px; height: auto; display: block; }
+
+        /* VINILO GRANDE */
+        .vinyl-wrapper { 
+            position: relative; 
+            width: 300px; 
+            height: 300px; 
+            z-index: 10; 
+            margin-bottom: 20px; 
+        }
+        .vinyl-container {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: repeating-radial-gradient(circle, #111, #111 2px, #222 4px, #111 5px);
+            display: flex; justify-content: center; align-items: center;
+            animation: spin 5s linear infinite;
+            border: 8px solid #000;
+            box-shadow: 0 0 30px rgba(0,0,0,0.9);
+        }
+        .vinyl-container img { 
+            width: 120px; height: 120px; 
+            border-radius: 50%; object-fit: cover; 
+            border: 5px solid #fff;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* LETREROS FLOTANTES */
+        .lyric-sticker {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #ffeb3b;
+            padding: 12px 18px;
+            font-size: 1.5rem;
+            color: #fff;
+            width: fit-content;
+            max-width: 220px;
+            pointer-events: none;
+            box-shadow: 6px 6px 0px #ffeb3b;
+            animation: fadeInOut 5s forwards;
+            z-index: 5;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: scale(0.5); }
+            10% { opacity: 1; transform: scale(1); }
+            90% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-30px); }
+        }
+
+        /* REPRODUCTOR OCULTO */
+        #music-player { position: absolute; width: 0; height: 0; border: none; visibility: hidden; }
+
+        .photo-card { width: 280px; border: 12px solid white; background: white; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        .photo-card img { width: 100%; display: block; }
+        .photo-card p { color: #333; padding: 15px; font-size: 1.2rem; margin: 0; }
+        .message-box { background: rgba(0,0,0,0.85); padding: 30px; border: 4px double #fff; max-width: 85%; }
+    </style>
+</head>
+<body>
+<div id="game-container">
+    <div id="screen-start" class="screen active">
+        <button id="start-btn" onclick="showScreen('screen-msg')">HOLA MI BONITO, FELIZ DÍA</button>
+    </div>
+
+    <div id="screen-msg" class="screen">
+        <div class="message-box" onclick="showScreen('screen-menu')">
+            <h1>Para celebrar este día de san valen valen quiero recordarte porque decido amarte</h1>
+            <p>(Toca para continuar)</p>
+        </div>
+    </div>
+
+    <div id="screen-menu" class="screen">
+        <div class="menu-buttons">
+            <button class="icon-btn" onclick="showScreen('screen-mango')"><img src="mango.png"></button>
+            <button class="icon-btn" onclick="showScreen('screen-heart')"><img src="corazon.png"></button>
+            <button class="icon-btn" onclick="showScreen('screen-witch')"><img src="brujita.png"></button>
+        </div>
+    </div>
+
+    <div id="screen-mango" class="screen">
+        <div class="back-arrow" onclick="showScreen('screen-menu')">⬅</div>
+        <div class="photo-card">
+            <img src="foto_pareja_1.jpeg">
+            <p>Cuando te conocí sabia que ibamos a estar destinados para ser uno, que este amor loco e irracional iba a ser caótico pero hermoso...</p>
+        </div>
+    </div>
+
+    <div id="screen-heart" class="screen">
+        <div class="back-arrow" onclick="stopLyrics()">⬅</div>
+        <div class="vinyl-wrapper">
+            <div class="vinyl-container"><img src="foto_cepillo.jpeg"></div>
+        </div>
+        <iframe id="music-player" src="https://www.youtube.com/embed/Uj4bOhannSM?enablejsapi=1" allow="autoplay"></iframe>
+    </div>
+
+    <div id="screen-witch" class="screen">
+        <div class="back-arrow" onclick="showScreen('screen-menu')">⬅</div>
+        <div class="message-box" style="background: rgba(255, 75, 107, 0.85);">
+            <h2>Hoy es el día de el amorcin gracias por elegirme cada 14 de febrero, te amo.</h2>
+        </div>
+        <img src="foto_corazon_spray.jpeg" style="width: 250px; margin-top: 20px; border: 5px solid white; border-radius: 12px;">
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+    const frases = [
+        "Eres el ají de mi empanada",
+        "La mermelada de fresa de la tostada",
+        "Quereme así, yo a vos te quiero",
+        "Contigo soy mejor que ayer",
+        "Ganas de verte cerquita",
+        "Eres el bosque y yo soy tu duende",
+        "Eres un oasis en la tierra inerte",
+        "Pensando en vacaciones en Cancún"
+    ];
+
+    let lyricInterval;
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        
+        const player = document.getElementById('music-player');
+        
+        if(screenId === 'screen-heart') { 
+            startStickers(); 
+            // Comando para darle play al video oculto
+            player.src += "&autoplay=1";
+        } else { 
+            clearInterval(lyricInterval); 
+            // Resetear el video para que pare la música al salir
+            player.src = "https://www.youtube.com/embed/Uj4bOhannSM?enablejsapi=1";
+        }
+        
+        if(screenId === 'screen-witch') { triggerConfetti(); }
+    }
+
+    function startStickers() {
+        const screen = document.getElementById('screen-heart');
+        let i = 0;
+        lyricInterval = setInterval(() => {
+            const sticker = document.createElement('div');
+            sticker.className = 'lyric-sticker';
+            sticker.innerText = frases[i];
+            
+            const side = Math.floor(Math.random() * 4);
+            let top, left;
+            if(side === 0) { top = 5; left = Math.random() * 60 + 5; }
+            else if(side === 1) { top = 80; left = Math.random() * 60 + 5; }
+            else if(side === 2) { top = Math.random() * 60 + 10; left = 2; }
+            else { top = Math.random() * 60 + 10; left = 70; }
+            
+            sticker.style.top = top + "%";
+            sticker.style.left = left + "%";
+            
+            screen.appendChild(sticker);
+            setTimeout(() => sticker.remove(), 5000);
+            i = (i + 1) % frases.length;
+        }, 3000); 
+    }
+
+    function stopLyrics() { showScreen('screen-menu'); }
+
+    function triggerConfetti() {
+        var end = Date.now() + (3 * 1000);
+        (function frame() {
+            confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 } });
+            confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 } });
+            if (Date.now() < end) { requestAnimationFrame(frame); }
+        }());
+    }
+</script>
+</body>
+</html>
